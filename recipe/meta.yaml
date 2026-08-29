@@ -18,7 +18,7 @@ source:
     - patches/external_minizip.diff     # [unix]
 
 build:
-  number: 1023
+  number: 1024
 
 requirements:
   build:
@@ -96,9 +96,26 @@ outputs:
         - libboost-headers
 
     test:
+      files:
+        - CMakeLists.txt  # [target_platform == "win-arm64"]
+        - test_libkml.cpp  # [target_platform == "win-arm64"]
+      requires:
+        - cmake  # [target_platform == "win-arm64"]
+        - {{ compiler('cxx') }}  # [target_platform == "win-arm64"]
       commands:
         - test -f $PREFIX/include/kml/engine.h  # [unix]
         - if not exist %LIBRARY_INC%\\kml\\engine.h exit 1  # [win]
+        - cmake -S . -B test-build -G "NMake Makefiles" -DLibKML_DIR="%LIBRARY_PREFIX%\\cmake"  # [target_platform == "win-arm64"]
+        - cmake --build test-build  # [target_platform == "win-arm64"]
+        - test-build\\libkml_consumer.exe  # [target_platform == "win-arm64"]
+        - dumpbin /headers "test-build\\libkml_consumer.exe" | findstr /I /C:"AA64 machine (ARM64)"  # [target_platform == "win-arm64"]
+        - dumpbin /headers "%LIBRARY_LIB%\\kmlbase.lib" | findstr /I /C:"AA64 machine (ARM64)"  # [target_platform == "win-arm64"]
+        - dumpbin /headers "%LIBRARY_LIB%\\kmlconvenience.lib" | findstr /I /C:"AA64 machine (ARM64)"  # [target_platform == "win-arm64"]
+        - dumpbin /headers "%LIBRARY_LIB%\\kmldom.lib" | findstr /I /C:"AA64 machine (ARM64)"  # [target_platform == "win-arm64"]
+        - dumpbin /headers "%LIBRARY_LIB%\\kmlengine.lib" | findstr /I /C:"AA64 machine (ARM64)"  # [target_platform == "win-arm64"]
+        - dumpbin /headers "%LIBRARY_LIB%\\kmlregionator.lib" | findstr /I /C:"AA64 machine (ARM64)"  # [target_platform == "win-arm64"]
+        - dumpbin /headers "%LIBRARY_LIB%\\kmlxsd.lib" | findstr /I /C:"AA64 machine (ARM64)"  # [target_platform == "win-arm64"]
+        - dumpbin /headers "%LIBRARY_LIB%\\minizip.lib" | findstr /I /C:"AA64 machine (ARM64)"  # [target_platform == "win-arm64"]
 
 about:
   home: https://github.com/libkml/libkml
