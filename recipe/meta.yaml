@@ -92,6 +92,9 @@ outputs:
         - {{ pin_subpackage('libkml', exact=True) }}
       run:
         - {{ pin_subpackage('libkml', exact=True) }}
+        # Windows ships static KML libraries whose exported link interface needs these import libraries.
+        - expat  # [win]
+        - zlib  # [win]
         # relied upon by libkml headers, so we need them
         - libboost-headers
 
