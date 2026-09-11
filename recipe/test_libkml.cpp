@@ -1,7 +1,9 @@
 #include <cmath>
+#include <cstdio>
 #include <string>
 
 #include "kml/dom.h"
+#include "kml/engine/kmz_file.h"
 
 int main() {
   const std::string input =
@@ -58,5 +60,13 @@ int main() {
     return 8;
   }
 
+  const char *archive = "native-roundtrip.kmz";
+  if (!kmlengine::KmzFile::WriteKmz(archive, serialized)) return 9;
+  kmlengine::KmzFilePtr kmz(kmlengine::KmzFile::OpenFromFile(archive));
+  std::string restored;
+  if (!kmz || !kmz->ReadKml(&restored) || restored != serialized) return 10;
+  kmz.reset();
+  if (std::remove(archive) != 0) return 11;
+  std::puts("LibKML installed KML and KMZ round trips passed");
   return 0;
 }
