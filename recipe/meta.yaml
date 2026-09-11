@@ -105,7 +105,7 @@ outputs:
       commands:
         - test -f $PREFIX/include/kml/engine.h  # [unix]
         - if not exist %LIBRARY_INC%\\kml\\engine.h exit 1  # [win]
-        - cmake -S . -B test-build -G "NMake Makefiles" -DLibKML_DIR="%LIBRARY_PREFIX%\\cmake"  # [target_platform == "win-arm64"]
+        - cmake -S . -B test-build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DLibKML_DIR="%LIBRARY_PREFIX%\\cmake"  # [target_platform == "win-arm64"]
         - cmake --build test-build  # [target_platform == "win-arm64"]
         - test-build\\libkml_consumer.exe  # [target_platform == "win-arm64"]
         - dumpbin /headers "test-build\\libkml_consumer.exe" | findstr /I /C:"AA64 machine (ARM64)"  # [target_platform == "win-arm64"]
