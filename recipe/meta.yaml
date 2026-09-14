@@ -18,7 +18,7 @@ source:
     - patches/external_minizip.diff     # [unix]
 
 build:
-  number: 1023
+  number: 1024
 
 requirements:
   build:
@@ -92,6 +92,9 @@ outputs:
         - {{ pin_subpackage('libkml', exact=True) }}
       run:
         - {{ pin_subpackage('libkml', exact=True) }}
+        # Windows ships static KML libraries whose exported link interface needs these import libraries.
+        - expat  # [win]
+        - zlib  # [win]
         # relied upon by libkml headers, so we need them
         - libboost-headers
 
@@ -111,6 +114,7 @@ about:
     as well as several utility libraries for working with other formats.
 
 extra:
+  feedstock-name: libkml
   recipe-maintainers:
     - ocefpaf
     - msarahan
