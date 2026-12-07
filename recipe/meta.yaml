@@ -18,7 +18,7 @@ source:
     - patches/external_minizip.diff     # [unix]
 
 build:
-  number: 1023
+  number: 1024
 
 requirements:
   build:
